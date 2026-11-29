@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html { background: #07080c; }
+body {
+  @apply bg-ink-950 text-fog-100 antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+  background-image:
+    radial-gradient(1200px 600px at 80% -10%, rgba(124,108,255,.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(62,230,176,.07), transparent 55%);
+  background-attachment: fixed;
+}
+::selection { background: rgba(124,108,255,.45); }
+* { scrollbar-width: thin; scrollbar-color: #2b3243 transparent; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-white/[0.06] bg-ink-850/80 shadow-card backdrop-blur; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-soft/70 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98]; }
+  .btn-primary { @apply btn bg-signal text-white shadow-glow hover:bg-signal-soft hover:text-ink-950; }
+  .btn-ghost { @apply btn border border-white/10 bg-white/[0.03] text-fog-100 hover:bg-white/[0.08]; }
+  .btn-danger { @apply btn border border-booked/30 bg-booked/10 text-booked hover:bg-booked/20; }
+  .input { @apply w-full rounded-xl border border-white/10 bg-ink-900 px-3.5 py-2.5 text-sm text-fog-100 placeholder:text-fog-500
+          focus:border-signal-soft/60 focus:outline-none focus:ring-2 focus:ring-signal/30; }
+  .label { @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-fog-400; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-fog-300; }
+  .kbd { @apply rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] text-fog-300; }
+}
+
+.grid-bg {
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
+}
+.skeleton { position: relative; overflow: hidden; background: rgba(255,255,255,.04); border-radius: .75rem; }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); animation: shimmer 1.6s infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+
+/* ── data-viz tokens (validated: brand violet clears 3:1 + the dark lightness band on the card surface) ── */
+.viz {
+  --viz-series: #7c6cff;
+  --viz-surface: #10131b;
+  --viz-grid: rgba(255,255,255,.07);
+  --viz-axis: rgba(255,255,255,.18);
+  --viz-text: #eef1f7;
+  --viz-text-2: #8d96ab;
+}
+.viz-fade { transition: opacity .2s; }
+.viz-fade[data-loading='true'] { opacity: .55; }

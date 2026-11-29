@@ -1,0 +1,50 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Production build (no env vars on purpose — the app must degrade gracefully)
+        run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install psql + pgbench 16
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16 postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Apply migrations + seed, run behaviour suites
+        run: |
+          ./scripts/db-reset.sh
+          psql -d quorum -v ON_ERROR_STOP=1 -f supabase/tests/01_behaviour.sql -f supabase/tests/02_checkin_admin.sql
+      - name: setup.sql bundle is up to date
+        run: |
+          ./scripts/build-sql.sh
+          git diff --exit-code supabase/setup.sql
+      - name: Concurrency proof (pgbench)
+        run: ./loadtest/run.sh 100 5

@@ -1,0 +1,87 @@
+# Render Blueprint: backends for the lifeboat and cloudops-ai demos, sharing ONE free Postgres
+# (Render allows a single free database per account). Each app gets its own schema:
+#   lifeboat  -> public     cloudops-ai -> cloudops (created on boot, selected via search_path)
+# The DB password never appears here: `fromDatabase` injects the connection string.
+# Secrets marked `sync: false` are supplied when the blueprint is approved.
+databases:
+  - name: lifeboat-db
+    plan: free
+    region: singapore
+    databaseName: lifeboat_db
+    user: lifeboat_db_user
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: lifeboat-api
+    runtime: docker
+    repo: https://github.com/rnOverflow/lifeboat
+    branch: main
+    region: singapore
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /healthz
+    autoDeploy: true
+    # Render hands out postgresql://...; the app wants the psycopg driver prefix.
+    dockerCommand: >-
+      sh -c 'export LIFEBOAT_DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}"
+      && alembic upgrade head
+      && exec uvicorn --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers'
+    envVars:
+      - key: DB_RAW
+        fromDatabase: { name: lifeboat-db, property: connectionString }
+      - key: LIFEBOAT_ENV
+        value: prod
+      - key: LIFEBOAT_JWT_SECRET
+        generateValue: true
+      - key: LIFEBOAT_BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: LIFEBOAT_BOOTSTRAP_OPERATOR_PASSWORD
+        sync: false
+      - key: LIFEBOAT_BOOTSTRAP_APPROVER_PASSWORD
+        sync: false
+      - key: LIFEBOAT_BOOTSTRAP_VIEWER_PASSWORD
+        sync: false
+
+  - type: web
+    name: cloudops-api
+    runtime: docker
+    repo: https://github.com/rnOverflow/cloudops-ai
+    branch: main
+    region: singapore
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    # 1) create the app's own schema, 2) point the app (and alembic) at it, 3) hand over to the image entrypoint.
+    dockerCommand: >-
+      sh -c 'python -c "$SCHEMA_BOOT"
+      && export DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}?options=-csearch_path%3Dcloudops"
+      && exec entrypoint uvicorn --app-dir /app/backend --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --no-access-log'
+    envVars:
+      - key: DB_RAW
+        fromDatabase: { name: lifeboat-db, property: connectionString }
+      - key: SCHEMA_BOOT
+        value: |
+          import os, psycopg
+          c = psycopg.connect(os.environ["DB_RAW"], autocommit=True)
+          c.execute("create schema if not exists cloudops")
+          c.close()
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLOUD_PROVIDER
+        value: local
+      - key: SEED_DEMO_USERS
+        value: "true"
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_SRE_PASSWORD
+        sync: false
+      - key: SEED_DEVELOPER_PASSWORD
+        sync: false
+      - key: SEED_VIEWER_PASSWORD
+        sync: false

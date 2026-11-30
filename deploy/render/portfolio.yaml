@@ -23,15 +23,12 @@ services:
     dockerContext: ./backend
     healthCheckPath: /healthz
     autoDeploy: true
-    # Render hands out postgresql://...; the app wants the psycopg driver prefix.
-    # (Render already runs dockerCommand through a shell, so no explicit `sh -c` wrapper.)
-    dockerCommand: >-
-      export LIFEBOAT_DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}"
-      && alembic upgrade head
-      && exec uvicorn --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers
     envVars:
-      - key: DB_RAW
+      # Render hands out postgresql://...; the app's settings validator selects the psycopg 3 driver.
+      - key: LIFEBOAT_DATABASE_URL
         fromDatabase: { name: lifeboat-db, property: connectionString }
+      - key: PORT                      # the image's CMD listens on 8000
+        value: "8000"
       - key: LIFEBOAT_ENV
         value: prod
       - key: LIFEBOAT_JWT_SECRET
@@ -56,20 +53,13 @@ services:
     dockerContext: .
     healthCheckPath: /healthz
     autoDeploy: true
-    # 1) create the app's own schema, 2) point the app (and alembic) at it, 3) hand over to the image entrypoint.
-    dockerCommand: >-
-      python -c "$SCHEMA_BOOT"
-      && export DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}?options=-csearch_path%3Dcloudops"
-      && exec entrypoint uvicorn --app-dir /app/backend --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --no-access-log
     envVars:
-      - key: DB_RAW
+      - key: DATABASE_URL
         fromDatabase: { name: lifeboat-db, property: connectionString }
-      - key: SCHEMA_BOOT
-        value: |
-          import os, psycopg
-          c = psycopg.connect(os.environ["DB_RAW"], autocommit=True)
-          c.execute("create schema if not exists cloudops")
-          c.close()
+      - key: DATABASE_SCHEMA           # own schema inside the shared database (created by docker-entrypoint.sh)
+        value: cloudops
+      - key: PORT                      # the image's CMD listens on 8000
+        value: "8000"
       - key: ENVIRONMENT
         value: production
       - key: JWT_SECRET

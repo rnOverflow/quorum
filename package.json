@@ -2,7 +2,27 @@
   "name": "quorum",
   "version": "1.0.0",
   "private": true,
-  "description": "Campus time & space coordination: race-proof booking, fair-lottery drops, squad scheduling.",
+  "description": "Campus time & space coordination: race-proof room booking, provably fair lottery drops, one-tap squad scheduling, and no-show release. Next.js + Supabase.",
+  "keywords": [
+    "campus",
+    "room-booking",
+    "scheduling",
+    "nextjs",
+    "supabase",
+    "postgres",
+    "realtime",
+    "exclusion-constraint",
+    "concurrency",
+    "fair-lottery"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rnOverflow/quorum.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rnOverflow/quorum/issues"
+  },
+  "homepage": "https://github.com/rnOverflow/quorum#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

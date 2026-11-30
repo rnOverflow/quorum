@@ -13,6 +13,20 @@ Students get live availability for every study room, lab and studio, a **provabl
 | **Verified** | 70+ SQL assertions · pgbench concurrency proof · 21 unit tests (timezone/DST, ICS) · lint + strict TS · headless-browser smoke test of every screen · CI |
 
 
+## About
+
+**The problem.** On most campuses, study rooms, labs and studios are booked by whoever clicks fastest, rooms get reserved and never used, and "when are we all free?" takes a group chat and an hour. Double-bookings, hoarding and ghost reservations are the norm, and the systems behind them break exactly when demand peaks (exam week, the minute a popular slot opens).
+
+**What Quorum does about it.**
+- **Booking that can't double-book.** Correctness lives in Postgres (an exclusion constraint), so it holds under any amount of concurrency, not just in app code.
+- **Fairness built in.** Scarce slots go through a lottery with a published seed commitment that anyone can verify in their browser; daily quotas stop hoarding; unclaimed rooms are released after a check-in window.
+- **Group scheduling.** Squads find the hours everyone is free from private timetables (only the intersection is ever shown) and book a room that fits in one tap.
+- **Operable.** An admin console shows usage, no-shows and busiest hours, and lets staff close spaces or schedule drops.
+
+**Who it's for.** Students (the daily users), and campus operations teams who want fair, observable use of shared space. It is also a worked example of a production-minded Next.js + Supabase system: constraint-backed concurrency, RPC-only writes with row-level security, broadcast-based realtime, and load tests that assert invariants.
+
+**Status.** Feature-complete and tested against Postgres 16, but not yet run against a hosted Supabase project (see *Honest limitations* below). Deploy steps are in *Setup*.
+
 ![Quorum walkthrough](docs/demo.gif)
 
 <sub>Full 68-second silent walkthrough: [`docs/demo.mp4`](docs/demo.mp4)</sub>

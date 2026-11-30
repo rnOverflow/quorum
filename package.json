@@ -22,7 +22,7 @@
   "bugs": {
     "url": "https://github.com/rnOverflow/quorum/issues"
   },
-  "homepage": "https://github.com/rnOverflow/quorum#readme",
+  "homepage": "https://quorum-one-hazel.vercel.app",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

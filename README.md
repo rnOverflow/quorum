@@ -2,6 +2,8 @@
 
 > Never fight for a room again.
 
+**Live:** https://quorum-one-hazel.vercel.app  ·  deployed on Vercel (Singapore) with Supabase Postgres (Singapore)
+
 Quorum is a full-stack system for the thing every campus gets wrong: **scarce shared space and everyone's overlapping schedules.**
 Students get live availability for every study room, lab and studio, a **provably fair lottery** for the slots everyone wants, and **one-tap squad scheduling** that finds the hours your whole group is free — then books a room that fits.
 

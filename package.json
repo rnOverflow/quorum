@@ -14,7 +14,8 @@
     "e2e:mock": "node e2e/mock-supabase.mjs",
     "e2e:smoke": "node e2e/smoke.mjs",
     "test": "vitest run",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "docs:screenshots": "node e2e/demo.mjs /tmp/quorum-video docs/screenshots"
   },
   "engines": {
     "node": ">=20"

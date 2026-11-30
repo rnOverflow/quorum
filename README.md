@@ -12,6 +12,58 @@ Students get live availability for every study room, lab and studio, a **provabl
 | **Deploy** | Vercel (stateless; scales horizontally) |
 | **Verified** | 70+ SQL assertions · pgbench concurrency proof · 21 unit tests (timezone/DST, ICS) · lint + strict TS · headless-browser smoke test of every screen · CI |
 
+
+![Quorum walkthrough](docs/demo.gif)
+
+<sub>Full 68-second silent walkthrough: [`docs/demo.mp4`](docs/demo.mp4)</sub>
+
+## Screenshots
+
+> **How these were made.** They are captured from the real, production-built app driven by a headless browser against a fixture API ([`e2e/mock-supabase.mjs`](e2e/mock-supabase.mjs)). They show the real UI, animations and interactions with demo data. Database behaviour (booking rules, lottery, check-in) is proven separately by the SQL tests and pgbench run, and the Load Lab figures below come from an in-memory stand-in, so treat them as UI illustrations, not benchmarks. Regenerate with `npm run docs:screenshots`.
+
+### Book a space on a live grid
+Drag across free cells; a confirm bar appears with duration stepper. Red = booked, violet = yours, blue = squad, amber = held for a fair drop. The green **Live** chip means realtime broadcast is connected.
+
+![Explore: drag to select](docs/screenshots/02-explore-select.png)
+![Explore: booked](docs/screenshots/03-explore-booked.png)
+
+### Check in, or release the room
+Check-in opens 10 minutes before a slot; unclaimed bookings are released 15 minutes after the start. One-tap calendar export.
+
+![Bookings with check-in](docs/screenshots/04-bookings-checkin.png)
+
+### Squads: find the hour everyone is free, then book a room that fits
+Shared free windows are computed in Postgres from every member's private timetable; only the intersection is shown.
+
+![Squad finder](docs/screenshots/05-squad-finder.png)
+
+### Fair drops: a lottery you can audit
+Enter during the window (timing doesn't matter). Afterwards, "Verify in my browser" recomputes the seed commitment and every rank hash.
+
+| Lobby | Results + in-browser verification |
+|---|---|
+| ![Drop lobby](docs/screenshots/06-drop-lobby.png) | ![Drop results](docs/screenshots/07-drop-results-verified.png) |
+
+### Timetable, admin console, and engineering notes
+| Timetable | Admin console |
+|---|---|
+| ![Timetable](docs/screenshots/08-timetable.png) | ![Admin](docs/screenshots/09-admin.png) |
+
+![Admin usage charts](docs/screenshots/10-admin-usage.png)
+
+The `/engineering` page explains the architecture and hosts the **Load Lab**, which fires up to 2,000 virtual students at once and audits the result.
+
+| Architecture | Load Lab (1,000 virtual students, 20 slots) |
+|---|---|
+| ![Engineering](docs/screenshots/11-engineering.png) | ![Load Lab](docs/screenshots/12-load-lab.png) |
+
+### Landing, sign-in and mobile
+| Landing | Sign-in |
+|---|---|
+| ![Landing](docs/screenshots/01-landing.png) | ![Login](docs/screenshots/00-login.png) |
+
+<img src="docs/screenshots/13-mobile-explore.png" alt="Mobile layout" width="320" />
+
 ---
 
 ## What it does
@@ -114,6 +166,7 @@ npm run db:load          # pgbench concurrency proof (hot slot / spread / lab)
 MOCK_ROLE=admin npm run e2e:mock &   # fixture server on :54321 (omit MOCK_ROLE for a student view)
 NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=x npm run dev &
 npm run e2e:smoke
+npm run docs:screenshots   # regenerate docs/screenshots + demo video (needs the mock + a production build; see e2e/demo.mjs)
 ```
 
 The SQL tests run on vanilla Postgres using small stand-ins for Supabase-managed objects (`supabase/tests/00_stubs.sql`: `auth.uid()`, `auth.users`, `realtime.send`, roles).

@@ -32,7 +32,7 @@ const tables = {
   squad_members: () => [{ user_id: U, profiles: { handle: 'demo', display_name: 'Demo Student' } }, { user_id: 'x2', profiles: { handle: 'maya', display_name: 'Maya Rao' } }, { user_id: 'x3', profiles: { handle: 'noah', display_name: 'Noah Kim' } }],
   busy_blocks: () => [{ id: 'b1', user_id: U, weekday: 1, start_min: 600, end_min: 660, label: 'Algorithms' }, { id: 'b2', user_id: U, weekday: 3, start_min: 840, end_min: 960, label: 'Databases lab' }],
   drops: () => [
-    { id: DR1, resource_id: R(2), title: 'Evening prime-time · Quiet Pod 2', opens_at: iso(now - 20_000), closes_at: iso(now + 50_000), status: 'scheduled', seed_commit: 'c'.repeat(64), revealed_seed: null, resolved_at: null, drop_slots: [0, 1, 2].map((i) => ({ id: 's' + i, drop_id: DR1, during: range(tomorrow(18 + i), tomorrow(19 + i)), winner_id: null })) },
+    { id: DR1, resource_id: R(2), title: 'Evening prime-time · Quiet Pod 2', opens_at: iso(now - 20_000), closes_at: iso(now + 25 * 60_000), status: 'scheduled', seed_commit: 'c'.repeat(64), revealed_seed: null, resolved_at: null, drop_slots: [0, 1, 2].map((i) => ({ id: 's' + i, drop_id: DR1, during: range(tomorrow(18 + i), tomorrow(19 + i)), winner_id: null })) },
     { id: DR2, resource_id: R(1), title: 'Finals-week pod', opens_at: iso(now - 9 * H), closes_at: iso(now - 8 * H), status: 'resolved', seed_commit: 'c'.repeat(64), revealed_seed: 'd'.repeat(32), resolved_at: iso(now - 8 * H), drop_slots: [{ id: 's9', drop_id: DR2, during: range(tomorrow(9), tomorrow(10)), winner_id: U }] }],
   drop_slots: () => [0, 1, 2].map((i) => ({ id: 's' + i, drop_id: DR1, during: range(tomorrow(18 + i), tomorrow(19 + i)), winner_id: null })),
   drop_entries: () => [],

@@ -47,7 +47,7 @@ Clients hold `SELECT` through RLS and nothing else. Every mutation is a `SECURIT
 | `admin_*` | stats, space toggle, drop creation | `is_admin()` |
 | `lab_*` | load lab | service role only |
 
-`EXECUTE` is revoked from `PUBLIC` and granted function-by-function (`supabase/migrations/…_security_realtime.sql`, `…_checkin_admin.sql`).
+`EXECUTE` is revoked from `PUBLIC` and granted function-by-function (`supabase/migrations/…_security_realtime.sql`, `…_checkin_admin.sql`, `…_hardening.sql`).
 
 ## 4. Concurrency design
 

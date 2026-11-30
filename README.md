@@ -130,7 +130,7 @@ Capacity math: 1,000 concurrent students ≈ ~50 writes/s + ~100 availability re
 ### 1. Create the Supabase project
 1. Create a project at [supabase.com](https://supabase.com).
 2. **SQL Editor** → paste the contents of [`supabase/setup.sql`](supabase/setup.sql) → **Run**.
-   (It is the four migrations + seed bundled; regenerate with `npm run db:bundle`.)
+   (It is the five migrations + seed bundled; regenerate with `npm run db:bundle`.)
 3. **Authentication → Providers:** enable **Anonymous sign-ins** (powers "Continue as guest"). For a frictionless demo, disable **Confirm email**.
 4. **Authentication → URL Configuration:** set *Site URL* to your Vercel URL and add `https://YOUR-APP.vercel.app/auth/callback` (and `http://localhost:3000/auth/callback`) to *Redirect URLs*.
 5. **Project Settings → Realtime:** leave *Allow public access* on (availability broadcasts carry only room ids, never personal data).
@@ -191,7 +191,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the data model, RPC catal
 
 ```
 supabase/
-  migrations/   schema · functions (RPCs) · RLS/grants/realtime · check-in + admin
+  migrations/   schema · functions (RPCs) · RLS/grants/realtime · check-in + admin · hardening
   seed.sql      30 spaces across 6 buildings     setup.sql  one-paste bundle
   tests/        behaviour suite + Supabase stubs
 loadtest/       pgbench scripts + run.sh

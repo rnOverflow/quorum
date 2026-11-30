@@ -88,3 +88,17 @@ begin
   perform pg_temp.assert(r->>'code'='FORBIDDEN', 'students cannot create drops');
 end $$;
 \echo ALL CHECKIN/ADMIN TESTS PASSED
+
+-- Hardening (migration 5)
+do $$
+begin
+  if has_function_privilege('anon', 'public.get_availability(timestamptz,timestamptz)', 'execute') then raise exception 'ASSERT FAILED: anon can read availability'; end if;
+  raise notice 'ok  - signed-out users cannot read availability';
+  if not has_function_privilege('authenticated', 'public.get_availability(timestamptz,timestamptz)', 'execute') then raise exception 'ASSERT FAILED: signed-in cannot read availability'; end if;
+  raise notice 'ok  - signed-in users can read availability';
+  if has_function_privilege('anon', 'public.bookings_broadcast()', 'execute') or has_function_privilege('authenticated', 'public.bookings_broadcast()', 'execute') then raise exception 'ASSERT FAILED: trigger function callable by API roles'; end if;
+  raise notice 'ok  - trigger function is not callable through the API';
+  if (select count(*) from pg_proc where pronamespace = 'public'::regnamespace and prosecdef and proconfig is null) <> 0 then raise exception 'ASSERT FAILED: a SECURITY DEFINER function has no pinned search_path'; end if;
+  raise notice 'ok  - every SECURITY DEFINER function pins its search_path';
+end $$;
+\echo ALL HARDENING TESTS PASSED

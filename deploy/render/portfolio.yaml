@@ -24,10 +24,11 @@ services:
     healthCheckPath: /healthz
     autoDeploy: true
     # Render hands out postgresql://...; the app wants the psycopg driver prefix.
+    # (Render already runs dockerCommand through a shell, so no explicit `sh -c` wrapper.)
     dockerCommand: >-
-      sh -c 'export LIFEBOAT_DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}"
+      export LIFEBOAT_DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}"
       && alembic upgrade head
-      && exec uvicorn --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers'
+      && exec uvicorn --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers
     envVars:
       - key: DB_RAW
         fromDatabase: { name: lifeboat-db, property: connectionString }
@@ -57,9 +58,9 @@ services:
     autoDeploy: true
     # 1) create the app's own schema, 2) point the app (and alembic) at it, 3) hand over to the image entrypoint.
     dockerCommand: >-
-      sh -c 'python -c "$SCHEMA_BOOT"
+      python -c "$SCHEMA_BOOT"
       && export DATABASE_URL="postgresql+psycopg://${DB_RAW#*://}?options=-csearch_path%3Dcloudops"
-      && exec entrypoint uvicorn --app-dir /app/backend --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --no-access-log'
+      && exec entrypoint uvicorn --app-dir /app/backend --factory app.main:app_factory --host 0.0.0.0 --port ${PORT:-10000} --proxy-headers --no-access-log
     envVars:
       - key: DB_RAW
         fromDatabase: { name: lifeboat-db, property: connectionString }
